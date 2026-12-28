@@ -72,7 +72,7 @@ O arquivo [`exemplos/bloqpay.http`](exemplos/bloqpay.http) tem todas as chamadas
 
 ## Segurança
 
-- A chave e o segredo nunca vão para o Claude nem aparecem nas respostas.
+- O conector guarda a chave e o segredo só na configuração do seu computador e nunca os devolve nas respostas. Se você colar a chave na conversa para o Claude instalar, ela passa pela conversa: por isso a chave só funciona de um IP autorizado por você.
 - Toda chamada é assinada (HMAC). Escritas levam `Idempotency-Key` estável: se o Claude repetir, a BloqPay não cria de novo.
 - Tudo o que a API exige continua valendo: IP autorizado, permissões da chave e isolamento da conta.
 - **Acesso ao portal:** o envio padrão é `nenhum`. Use `email` ou `whatsapp` só quando for seguro avisar o cliente.
