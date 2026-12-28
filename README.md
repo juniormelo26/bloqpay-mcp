@@ -65,6 +65,11 @@ Em **Configurações › Desenvolvedor › Editar configuração**, acrescente:
 | `bloqpay_listar_faturas` / `bloqpay_ver_fatura` / `bloqpay_segunda_via` | faturas e 2ª via |
 | `bloqpay_resumo_financeiro` / `bloqpay_inadimplentes` | financeiro |
 
+## Testar a API sem o Claude (VS Code)
+
+O arquivo [`exemplos/bloqpay.http`](exemplos/bloqpay.http) tem todas as chamadas da API prontas para a extensão
+**REST Client** do VS Code: preencha a chave e a conta no topo e clique em **Send Request**.
+
 ## Segurança
 
 - A chave e o segredo nunca vão para o Claude nem aparecem nas respostas.

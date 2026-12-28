@@ -1,0 +1,130 @@
+###############################################################################
+# BloqPay — API de integração v1 · arquivo para a extensão REST Client (VS Code)
+#
+# 1. Instale a extensão "REST Client" (humao.rest-client) no VS Code.
+# 2. Preencha as 3 variáveis abaixo. NUNCA faça commit deste arquivo com a chave preenchida.
+# 3. Autorize o IP deste computador: BloqPay › Configurações › Integrações ›
+#    API de integração › IPs autorizados (senha + código).
+# 4. Clique em "Send Request" em cima de cada chamada.
+#
+# Assinatura HMAC é opcional (como no Asaas), a não ser que a sua chave exija.
+# Se der 401 ASSINATURA_INVALIDA, a chave exige assinatura: use o MCP ou o guia
+# "Testar no VS Code" da Central de Ajuda (httpYac com assinatura automática).
+#
+# Documentação: https://app.bloqpay.com.br/api/v1/openapi.json
+###############################################################################
+
+# Produção: https://app.bloqpay.com.br · Sandbox: https://sandbox.bloqpay.com.br
+@base = https://app.bloqpay.com.br
+@chave = bp_live_COLE_A_SUA_CHAVE_AQUI
+# Id da sua conta (aparece em API de integração e em GET /api/v1/eu)
+@conta = COLE_O_ID_DA_CONTA
+
+### 1. Conferir a chave, a conta e o IP visto
+GET {{base}}/api/v1/eu
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+
+### 2. Listar clientes (busca por nome ou CPF/CNPJ completo)
+GET {{base}}/api/v1/clientes?busca=&pagina=1&porPagina=50
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+
+### 3. Cadastrar cliente (criarNoAsaas: true cria também no Asaas da conta)
+# @name novoCliente
+POST {{base}}/api/v1/clientes
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "tipo": "PF",
+  "cpfCnpj": "52998224725",
+  "nome": "Maria Souza",
+  "email": "maria@exemplo.com",
+  "telefone": "84999990000",
+  "cep": "59000000",
+  "logradouro": "Rua das Flores",
+  "numero": "100",
+  "bairro": "Centro",
+  "cidade": "Natal",
+  "estado": "RN",
+  "criarNoAsaas": true
+}
+
+### 4. Ver o cliente criado (usa o id da resposta do passo 3)
+GET {{base}}/api/v1/clientes/{{novoCliente.response.body.id}}
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+
+### 5. Editar contato/endereço (tipo e CPF/CNPJ não mudam)
+PATCH {{base}}/api/v1/clientes/{{novoCliente.response.body.id}}
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "telefone": "84988887777"
+}
+
+### 6. Dar acesso ao portal (a senha nunca passa pela API)
+# envio: "nenhum" (padrão, não manda nada) | "email" (link de criar senha) | "whatsapp"
+POST {{base}}/api/v1/clientes/{{novoCliente.response.body.id}}/acesso-portal
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "envio": "nenhum"
+}
+
+### 7. Criar cobrança REAL (valor em reais, mínimo 5; vencimento AAAA-MM-DD, até 1 ano)
+# Atenção: em produção isto gera boleto/Pix de verdade. Repetir com a MESMA Idempotency-Key não duplica.
+# @name novaCobranca
+POST {{base}}/api/v1/cobrancas
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+Content-Type: application/json
+Idempotency-Key: cobranca-maria-2027-01
+
+{
+  "clienteId": "{{novoCliente.response.body.id}}",
+  "valor": 150.00,
+  "dataVencimento": "2027-01-20",
+  "formaPagamento": "BOLETO",
+  "descricao": "Mensalidade janeiro"
+}
+
+### 8. Listar faturas (situacao: PENDING, OVERDUE, RECEIVED…)
+GET {{base}}/api/v1/faturas?situacao=PENDING&pagina=1&porPagina=50
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+
+### 9. Ver uma fatura
+GET {{base}}/api/v1/faturas/{{novaCobranca.response.body.id}}
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+
+### 10. 2ª via (novoVencimento opcional)
+POST {{base}}/api/v1/faturas/{{novaCobranca.response.body.id}}/segunda-via
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "novoVencimento": "2027-01-30"
+}
+
+### 11. Resumo financeiro do período
+GET {{base}}/api/v1/financeiro/resumo?inicio=2026-12-01&fim=2026-12-31
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
+
+### 12. Inadimplentes (clientes com fatura vencida)
+GET {{base}}/api/v1/financeiro/inadimplentes
+Authorization: Bearer {{chave}}
+X-BP-Conta: {{conta}}
