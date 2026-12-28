@@ -57,7 +57,7 @@ Em **Configurações › Desenvolvedor › Editar configuração**, acrescente:
 
 | Ferramenta | O que faz |
 |---|---|
-| `bloqpay_quem_sou` | confere a chave, a conta e o IP visto |
+| `bloqpay_quem_sou` | confere a chave: nome da conta, dono, produção ou sandbox, permissões e IP visto |
 | `bloqpay_listar_clientes` / `bloqpay_ver_cliente` | consulta clientes (documento mascarado) |
 | `bloqpay_cadastrar_cliente` / `bloqpay_editar_cliente` | cadastra e edita (também no Asaas) |
 | `bloqpay_dar_acesso_portal` | cria o login do cliente no portal; a senha nunca passa por aqui |

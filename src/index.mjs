@@ -50,7 +50,7 @@ server.registerTool(
   "bloqpay_quem_sou",
   {
     title: "Conferir chave e conta",
-    description: "Confere a chave da API: em qual conta ela age, as permissões e o IP visto pela BloqPay. Use primeiro para testar a conexão.",
+    description: "Confere a chave da API: o nome da conta em que ela age (contaDetalhes.nome), o dono, o nome da chave, se é produção ou sandbox, as permissões e o IP visto pela BloqPay. Use primeiro para testar a conexão e mostre ao usuário o nome da conta.",
     inputSchema: { conta },
     annotations: { readOnlyHint: true },
   },
