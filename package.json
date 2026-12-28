@@ -1,6 +1,6 @@
 {
   "name": "bloqpay-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP (Model Context Protocol) da API de integração da BloqPay: clientes, acesso ao portal, cobranças e financeiro.",
   "type": "module",
   "bin": {

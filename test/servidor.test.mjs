@@ -27,7 +27,12 @@ test("servidor sobe por stdio e lista as ferramentas", async () => {
 
 test("sem chave configurada o servidor sai com mensagem clara", async () => {
   const { spawnSync } = await import("node:child_process");
-  const r = spawnSync(process.execPath, ["src/index.mjs"], { env: { PATH: process.env.PATH }, encoding: "utf8" });
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  // Pasta de configuração vazia: não depende de quem roda o teste já ter configurado.
+  const vazia = mkdtempSync(join(tmpdir(), "bp-mcp-vazio-"));
+  const r = spawnSync(process.execPath, ["src/index.mjs"], { env: { PATH: process.env.PATH, XDG_CONFIG_HOME: vazia, APPDATA: vazia }, encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /BLOQPAY_API_KEY/);
 });

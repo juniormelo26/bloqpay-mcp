@@ -14,37 +14,46 @@ internet precisa estar em **IPs autorizados** da chave.
    **Usar meu IP atual**. Confirme com a sua senha e o código que chega por WhatsApp ou e-mail.
 3. Tenha o **Node.js 20 ou mais novo** instalado.
 
-## Instalar no Claude Code
+## Instalar no Claude Code (recomendado)
+
+**1. Guarde a chave no seu computador** — abra o **Terminal** (no Windows, o "Prompt de Comando" ou "PowerShell") e rode:
 
 ```bash
-claude mcp add bloqpay \
-  -e BLOQPAY_API_KEY=bp_live_SUA_CHAVE \
-  -e BLOQPAY_SIGNING_SECRET=SEU_SEGREDO \
-  -- node /caminho/para/bloqpay-mcp/src/index.mjs
+npx -y github:juniormelo26/bloqpay-mcp#v0.2.0 configurar
 ```
 
-Depois, no Claude Code, peça: *"confira a conexão com a BloqPay"*. O Claude usa `bloqpay_quem_sou` e mostra a conta.
+Cole a chave e o segredo quando ele pedir (o que você digita **não aparece na tela**). Ele guarda numa pasta só sua e
+testa a conexão. Assim a chave **não passa pela conversa com o Claude**.
+
+**2. Ligue o conector no Claude Code:**
+
+```bash
+claude mcp add bloqpay -- npx -y github:juniormelo26/bloqpay-mcp#v0.2.0
+```
+
+Depois, no Claude Code, peça: *"confira a conexão com a BloqPay"*. O Claude usa `bloqpay_quem_sou` e mostra o nome da conta.
+
+> **Sempre use a versão fixa** (`#v0.2.0`): assim o conector só muda quando você trocar o número de propósito.
 
 ## Instalar no Claude Desktop
 
-Em **Configurações › Desenvolvedor › Editar configuração**, acrescente:
+Rode o passo 1 acima e, em **Configurações › Desenvolvedor › Editar configuração**, acrescente:
 
 ```json
 {
   "mcpServers": {
     "bloqpay": {
-      "command": "node",
-      "args": ["/caminho/para/bloqpay-mcp/src/index.mjs"],
-      "env": {
-        "BLOQPAY_API_KEY": "bp_live_SUA_CHAVE",
-        "BLOQPAY_SIGNING_SECRET": "SEU_SEGREDO"
-      }
+      "command": "npx",
+      "args": ["-y", "github:juniormelo26/bloqpay-mcp#v0.2.0"]
     }
   }
 }
 ```
 
 ## Configuração
+
+Os valores vêm das variáveis de ambiente abaixo; sem elas, do arquivo gravado por `configurar`
+(`~/.config/bloqpay-mcp/config.json`, ou `%APPDATA%\\bloqpay-mcp\\config.json` no Windows, permissão só do dono).
 
 | Variável | Obrigatória | O que é |
 |---|---|---|
@@ -72,7 +81,7 @@ O arquivo [`exemplos/bloqpay.http`](exemplos/bloqpay.http) tem todas as chamadas
 
 ## Segurança
 
-- O conector guarda a chave e o segredo só na configuração do seu computador e nunca os devolve nas respostas. Se você colar a chave na conversa para o Claude instalar, ela passa pela conversa: por isso a chave só funciona de um IP autorizado por você.
+- Com `configurar`, a chave e o segredo ficam só num arquivo do seu computador (só você lê) e **nunca passam pela conversa com o Claude**. O conector também nunca os devolve nas respostas.
 - Toda chamada é assinada (HMAC). Escritas levam `Idempotency-Key` estável: se o Claude repetir, a BloqPay não cria de novo.
 - Tudo o que a API exige continua valendo: IP autorizado, permissões da chave e isolamento da conta.
 - **Acesso ao portal:** o envio padrão é `nenhum`. Use `email` ou `whatsapp` só quando for seguro avisar o cliente.

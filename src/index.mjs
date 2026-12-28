@@ -11,6 +11,12 @@ import { criarCliente, lerConfig } from "./cliente-api.mjs";
  * "IPs autorizados" da chave. Tudo o que a API exige continua valendo (IP, escopos, conta, senha fora da API).
  */
 
+if (process.argv[2] === "configurar") {
+  const { configurarInterativo } = await import("./configuracao.mjs");
+  await configurarInterativo({ testar: (dados) => criarCliente(lerConfig(dados, null))("GET", "/api/v1/eu", { conta: dados.BLOQPAY_CONTA }) });
+  process.exit(process.exitCode ?? 0);
+}
+
 let config;
 try {
   config = lerConfig();
@@ -44,7 +50,7 @@ async function responder(promessa) {
   }
 }
 
-const server = new McpServer({ name: "bloqpay", version: "0.1.0" });
+const server = new McpServer({ name: "bloqpay", version: "0.2.0" });
 
 server.registerTool(
   "bloqpay_quem_sou",

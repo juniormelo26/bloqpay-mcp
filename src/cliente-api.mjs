@@ -1,5 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 
+import { lerArquivoConfig } from "./configuracao.mjs";
+
 /**
  * Cliente da API de integração da BloqPay (v1). Assina toda chamada (HMAC, igual ao servidor:
  * METODO\ncaminho+query\ntimestamp\nnonce\nsha256(corpo) → "v1=" + hex) e manda Idempotency-Key nas escritas.
@@ -23,18 +25,25 @@ export function chaveIdempotencia(metodo, caminho, corpo) {
   return "mcp-" + createHash("sha256").update(`${metodo} ${caminho} ${corpo}`).digest("hex").slice(0, 40);
 }
 
-export function lerConfig(env = process.env) {
-  const chave = env.BLOQPAY_API_KEY?.trim();
-  const segredo = env.BLOQPAY_SIGNING_SECRET?.trim();
+/**
+ * Configuração: variáveis de ambiente têm prioridade; sem elas, usa o arquivo gravado por `bloqpay-mcp configurar`
+ * (recomendado: a chave não passa pela conversa com o Claude).
+ */
+export function lerConfig(env = process.env, arquivo = env === process.env ? lerArquivoConfig() : null) {
+  const valor = (nome) => (env[nome]?.trim() || (typeof arquivo?.[nome] === "string" ? arquivo[nome].trim() : "")) || undefined;
+  const chave = valor("BLOQPAY_API_KEY");
+  const segredo = valor("BLOQPAY_SIGNING_SECRET");
   const faltando = [!chave && "BLOQPAY_API_KEY", !segredo && "BLOQPAY_SIGNING_SECRET"].filter(Boolean);
-  if (faltando.length) throw new Error(`Configure ${faltando.join(" e ")} (ver README).`);
+  if (faltando.length) {
+    throw new Error(`Falta ${faltando.join(" e ")}. Rode no terminal: npx -y github:juniormelo26/bloqpay-mcp configurar`);
+  }
   if (!/^bp_(live|test)_/.test(chave)) throw new Error("BLOQPAY_API_KEY precisa começar com bp_live_ ou bp_test_.");
   const padrao = chave.startsWith("bp_test_") ? "https://sandbox.bloqpay.com.br" : "https://app.bloqpay.com.br";
-  const base = (env.BLOQPAY_BASE_URL?.trim() || padrao).replace(/\/+$/, "");
+  const base = (valor("BLOQPAY_BASE_URL") || padrao).replace(/\/+$/, "");
   if (!base.startsWith("https://") && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) {
     throw new Error("BLOQPAY_BASE_URL precisa ser https.");
   }
-  return { chave, segredo, base, conta: env.BLOQPAY_CONTA?.trim() || null };
+  return { chave, segredo, base, conta: valor("BLOQPAY_CONTA") || null };
 }
 
 export function criarCliente(config, fetchImpl = fetch) {
@@ -52,7 +61,7 @@ export function criarCliente(config, fetchImpl = fetch) {
       "X-BP-Timestamp": timestamp,
       "X-BP-Nonce": nonce,
       "X-BP-Signature": assinar(config.segredo, textoAssinado({ metodo, caminho: caminhoCompleto, timestamp, nonce, corpo: texto })),
-      "User-Agent": "bloqpay-mcp/0.1",
+      "User-Agent": "bloqpay-mcp/0.2",
     };
     const contaAlvo = conta || config.conta;
     if (contaAlvo) headers["X-BP-Conta"] = contaAlvo;
